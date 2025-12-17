@@ -1,0 +1,111 @@
+
+#Calculator Toleranțe Geometrice și Dimensionale (ISO 2768)
+
+Acest proiect implementează o aplicație web interactivă, construită cu Python și Streamlit, destinată calculului rapid al toleranțelor generale dimensionale (conform **ISO 2768-1:1989**) și al toleranțelor geometrice (conform **ISO 2768-2:1989**), pe baza datelor de intrare furnizate de utilizator.
+
+##Funcționalități Principale
+
+  * **Calcul Dimensiuni Limită:** Determinarea automată a Dimensiunii Maxime și Minime (Dim. Max, Dim. Min) pe baza clasei de precizie (f, m, c, v).
+  * **Calcul Toleranțe Geometrice:** Determinarea toleranțelor generale pentru rectitudine, planitate și paralelism pe baza clasei geometrice (H, K, L).
+  * **Interfață Utilizator (UI) Reactivă:** Aplicația folosește Streamlit pentru a oferi o interfață intuitivă cu tab-uri pentru navigare rapidă între Calculator, Formule, Algoritm și Documentație.
+  * **Export Raport:** Posibilitatea de a descărca un raport text (.txt) cu toate datele de intrare și rezultatele calculate.
+
+##Tehnologii Utilizate
+
+  * **Limbaj:** Python 3.x
+  * **Framework Web:** Streamlit
+  * **Biblioteci:** `pandas`, `math`, `datetime`
+
+##Cum se Rulează Aplicația
+
+Urmează pașii de mai jos pentru a instala dependențele și a rula aplicația local:
+
+### 1\. Instalarea Python și a Dependențelor
+
+Asigură-te că ai instalat Python 3.8+ pe sistemul tău.
+
+Creează un mediu virtual (opțional, dar recomandat) și instalează bibliotecile necesare:
+
+```bash
+# Creează mediul virtual (numit 'venv')
+python -m venv venv
+
+# Activează mediul virtual (Windows)
+.\venv\Scripts\activate
+
+# Activează mediul virtual (macOS/Linux)
+source venv/bin/activate
+
+# Instalează dependențele (Streamlit și Pandas)
+pip install streamlit pandas
+```
+
+### 2\. Rularea Aplicației
+
+Salvează codul Python într-un fișier numit, de exemplu, `app.py`.
+
+Rulează aplicația din terminal:
+
+```bash
+streamlit run app.py
+```
+
+Aplicația se va deschide automat în browserul tău la adresa `http://localhost:8501`.
+
+##Cum Funcționează (Algoritmul)
+
+Aplicația este structurată în jurul funcției principale `calculeaza_tolerante` care realizează două căutări de bază în tabelele standard ISO și aplică formulele de bază pentru dimensiunile limită.
+
+### 1\. Datele de Intrare
+
+Utilizatorul furnizează trei parametri cheie în secțiunea **Calculator**:
+
+  * **Dimensiune Nominală (mm):** Valoarea de bază a dimensiunii (ex: 50.0).
+  * **Clasa de Precizie (ISO 2768-1):** `f` (fine), `m` (medium), `c` (coarse), `v` (very coarse). Aceasta determină toleranța dimensională.
+  * **Clasa Toleranță Geometrică (ISO 2768-2):** `H`, `K`, sau `L`. Aceasta determină toleranța de formă (rectitudine, planitate).
+
+### 2\. Determinarea Toleranțelor
+
+Algoritmul folosește două funcții de căutare (`gaseste_toleranta_dimensionala` și `gaseste_toleranta_geometrica`) pentru a parcurge dicționarele predefinite (`TOLERANTE_DIMENSIONALE` și `TOLERANTE_GEOMETRICE`) bazate pe standardele ISO.
+
+#### 2.1. Toleranța Dimensională (ISO 2768-1)
+
+1.  **Căutare:** Se selectează tabelul corespunzător clasei de precizie (`f`, `m`, `c`, `v`).
+2.  **Identificare Interval:** Se localizează intervalul de dimensiuni în care se încadrează `Dimensiunea Nominală`.
+3.  **Extragere Valoare:** Se extrage valoarea toleranței corespunzătoare acelui interval (ex: pentru `m` și 50 mm, se extrage $0.3\text{ mm}$).
+
+#### 2.2. Calculul Dimensiunilor Limită
+
+Odată ce valoarea totală a toleranței ($\text{Toleranta\_Dim}$) este găsită, se aplică formulele (care presupun o abatere simetrică $\pm \frac{\text{Toleranta\_Dim}}{2}$):
+
+$$
+\text{Dimensiune\_Max} = \text{Dimensiune\_Nominală} + \left( \frac{\text{Toleranța\_Dim}}{2} \right)
+$$
+
+$$
+\text{Dimensiune\_Min} = \text{Dimensiune\_Nominală} - \left( \frac{\text{Toleranța\_Dim}}{2} \right)
+$$
+
+#### 2.3. Toleranța Geometrică (ISO 2768-2)
+
+1.  **Căutare:** Se selectează tabelul corespunzător clasei de toleranță geometrică (`H`, `K`, `L`).
+2.  **Extragere Valoare:** Se localizează și se extrage valoarea toleranței geometrice pe baza intervalului de dimensiuni.
+
+### 3\. Afișarea Rezultatelor
+
+Rezultatele (Dim. Max, Dim. Min, Interval Permis, Toleranță Geometrică) sunt afișate în tabele și metrici clare în secțiunea **Rezultate Calcul**, oferind inginerului sau tehnicianului toate datele necesare pentru inspecție.
+
+-----
+
+## 📚 Structura Aplicației
+
+Aplicația este organizată în șase tab-uri principale:
+
+| Tab | Descriere |
+| :--- | :--- |
+| **🏠 Calculator** | Interfața de intrare a datelor și afișarea rezultatelor principale. |
+| **📋 Date Intrare/Ieșire** | Documentația detaliată a parametrilor utilizați. |
+| **📐 Formule** | Explicația formulelor matematice și a logicilor de căutare din tabelele ISO. |
+| **🔄 Algoritm** | Prezentarea pseudocodului și a diagramei de flux a logicii de calcul. |
+| **💡 Exemplu Utilizare** | Studii de caz concrete cu diferite clase de precizie. |
+| **📚 Documentație** | Informații despre tehnologii, standarde și bibliografie. |
